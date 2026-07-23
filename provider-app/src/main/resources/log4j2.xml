@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration status="WARN" packages="org.apache.logging.log4j.core.pattern">
+    <properties>
+        <property name="log_pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} |-%-5level [%thread] %c [%L] -| </property>
+    </properties>
+
+    <appenders>
+        <RollingFile name="BizLog" fileName="logs/Biz.log" filePattern="logs/Biz-%d{yyyy-MM}/Biz-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${log_pattern}%msg%n" />
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="250 MB" />
+            </Policies>
+            <DefaultRolloverStrategy max="200" >
+                <Delete basePath="logs/" maxDepth="2">
+                    <IfFileName glob="*/Biz*.log.gz" >
+                        <IfAny>
+                            <IfLastModified age="15d" />
+                            <IfAccumulatedFileSize exceeds="10 GB" />
+                        </IfAny>
+                    </IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <RollingFile name="AppLog" fileName="logs/App.log" filePattern="logs/App-%d{yyyy-MM}/App-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${log_pattern}%msg%n" />
+            <Policies>
+                <OnStartupTriggeringPolicy/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="250 MB" />
+            </Policies>
+            <DefaultRolloverStrategy max="200" >
+                <Delete basePath="logs/" maxDepth="2">
+                    <IfFileName glob="*/App*.log.gz" >
+                        <IfAny>
+                            <IfLastModified age="15d" />
+                            <IfAccumulatedFileSize exceeds="10 GB" />
+                        </IfAny>
+                    </IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <Async name="AsyncBizLog" blocking="false">
+            <AppenderRef ref="BizLog" />
+        </Async>
+
+        <Async name="AsyncAppLog" blocking="false">
+            <AppenderRef ref="AppLog" />
+        </Async>
+    </appenders>
+
+    <loggers>
+        <AsyncLogger name="com.czb.bestpractice.provider" level="info" additivity="false">
+            <AppenderRef ref="AsyncBizLog" />
+        </AsyncLogger>
+
+        <AsyncLogger name=" com.alibaba.nacos" level="info" additivity="false">
+            <AppenderRef ref="AsyncBizLog" />
+        </AsyncLogger>
+
+        <root level="info">
+            <AppenderRef ref="AsyncAppLog" />
+        </root>
+
+    </loggers>
+
+</configuration>

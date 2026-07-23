@@ -1,0 +1,3 @@
+org.springframework.context.ApplicationListener=\
+com.czb.bestpractice.provider.listener.ProviderReadyListener,\
+com.czb.bestpractice.provider.listener.ProviderStartupListener
